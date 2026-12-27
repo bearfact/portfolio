@@ -31,3 +31,66 @@ body {
     text-wrap: balance;
   }
 }
+
+/*
+ * Homepage intro (app/ui/intro.tsx). <html data-intro> exists only while the
+ * intro is waiting to start ("pending"), running ("playing") or walking off
+ * ("ending"). Without it, the homepage has no intro styling at all.
+ */
+[data-intro] [data-intro-link] {
+  transition: opacity 0.5s ease-out;
+}
+
+[data-intro] [data-intro-link]:not([data-revealed]) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* If the page's JavaScript never starts, show the links anyway. */
+[data-intro="pending"] [data-intro-link]:not([data-revealed]) {
+  animation: intro-failsafe 0s 5s forwards;
+}
+
+@keyframes intro-failsafe {
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+.intro-skip {
+  display: none;
+}
+
+[data-intro] .intro-skip {
+  display: block;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding-top: 2rem;
+  transition:
+    opacity 0.5s,
+    max-height 0.6s ease-in-out,
+    padding 0.6s ease-in-out;
+}
+
+[data-intro="ending"] .intro-skip {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Small screens have no gap to float the button in, so it borrows some. */
+@media (max-width: 639px), (max-height: 700px) {
+  [data-intro] .intro-skip {
+    position: relative;
+    max-height: 6rem;
+    padding: 1.5rem 0;
+  }
+
+  [data-intro="ending"] .intro-skip {
+    max-height: 0;
+    padding: 0;
+  }
+}

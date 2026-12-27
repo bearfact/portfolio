@@ -2,6 +2,7 @@
 import Link from "next/link";
 import Blocks from "./ui/blocks";
 import Hero from "./ui/hero";
+import Intro from "./ui/intro";
 import useIsTouchDevice from "./ui/use-is-touch-device";
 export default function Home() {
   const isTouch = useIsTouchDevice();
@@ -15,11 +16,13 @@ export default function Home() {
         <div className="mt-8 text-lg text-center text-gray-300">
           Mentor | Architect | Full-Stack Engineer | Consultant
         </div>
+        <Intro />
       </div>
 
       <div className="flex flex-col sm:flex-row justify-between mb-32 text-center lg:max-w-5xl lg:w-full lg:mb-0 lg:text-left">
         <a
           href="https://linkedin.com/in/joseph-crone"
+          data-intro-link
           className="z-10 group rounded-lg border border-transparent px-5 py-4 transition-colors hover:border-gray-600"
           target="_blank"
           rel="noopener noreferrer"
@@ -37,6 +40,7 @@ export default function Home() {
 
         <a
           href="https://github.com/bearfact"
+          data-intro-link
           className="z-10 group rounded-lg border border-transparent px-5 py-4 transition-colors hover:border-gray-600"
           target="_blank"
           rel="noopener noreferrer"
@@ -54,6 +58,7 @@ export default function Home() {
 
         <Link
           href="/projects"
+          data-intro-link
           className="z-10 group rounded-lg border border-transparent px-5 py-4 transition-colors hover:border-gray-600"
         >
           <h2 className={`mb-3 text-2xl font-semibold`}>
@@ -69,6 +74,7 @@ export default function Home() {
 
         <Link
           href="/trivia"
+          data-intro-link
           className="z-10 group rounded-lg border border-transparent px-5 py-4 transition-colors hover:border-gray-600"
         >
           <h2 className={`mb-3 text-2xl font-semibold`}>
