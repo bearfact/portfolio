@@ -16,17 +16,42 @@ from PIL import Image
 W, H = 64, 64
 GROUND = 58  # y of the ground line within a frame
 
-OUTLINE = (34, 24, 40)
+
+def rainbow(t, shade=1.0):
+    """d3's interpolateRainbow, the source of the cursor animation's colors.
+
+    app/ui/colors.ts samples it in steps of 0.01, so any t with two decimals
+    is a color the cursor blocks really use. shade < 1 darkens it.
+    """
+    ts = abs(t - 0.5)
+    h = math.radians(360 * t - 100 + 120)
+    s = 1.5 - 1.5 * ts
+    l = 0.8 - 0.9 * ts
+    a = s * l * (1 - l)
+    cos, sin = math.cos(h), math.sin(h)
+    rgb = (
+        l + a * (-0.14861 * cos + 1.78277 * sin),
+        l + a * (-0.29227 * cos - 0.90649 * sin),
+        l + a * (1.97294 * cos),
+    )
+    return tuple(round(255 * shade * max(0, min(1, c))) for c in rgb)
+
+
+# (lit, shadow) pairs. Shadows slide along the rainbow as well as darkening.
+OUTLINE = (34, 18, 52)
 SKIN = ((250, 200, 152), (214, 146, 104))
 HAIR = ((122, 74, 44), (84, 48, 34))
-CAP = ((252, 202, 70), (214, 146, 40))
-SHIRT = ((214, 66, 58), (152, 38, 48))
-DENIM = ((86, 134, 206), (56, 92, 160))
-DENIM_FAR = ((52, 84, 148), (38, 62, 116))
-BOOT = ((168, 108, 58), (116, 70, 42))
+CAP = (rainbow(0.50), rainbow(0.56, 0.8))  # lime
+BRIM = (rainbow(0.18), rainbow(0.13, 0.8))  # hot pink
+SHIRT = (rainbow(0.18), rainbow(0.09, 0.85))  # hot pink into magenta
+SHIRT_FAR = (rainbow(0.12, 0.85), rainbow(0.05, 0.7))
+CHECK = rainbow(0.42)  # yellow stripe on the shirt
+DENIM = (rainbow(0.74), rainbow(0.83, 0.8))  # teal into blue
+DENIM_FAR = (rainbow(0.86, 0.75), rainbow(0.92, 0.65))
+BOOT = (rainbow(0.02), rainbow(0.00, 0.65))  # purple
 WOOD = ((206, 150, 90), (150, 100, 58))
 STEEL = ((214, 224, 232), (138, 152, 172))
-BRASS = (255, 224, 120)
+BRASS = rainbow(0.42)
 
 
 def new():
@@ -93,12 +118,12 @@ def leg(hip, foot, tones):
 
 def arm(shoulder, hand, far=False):
     im = new()
-    tones = (SHIRT[1], (112, 28, 42)) if far else SHIRT
+    tones = SHIRT_FAR if far else SHIRT
     limb(im, [shoulder, joint(shoulder, hand, 7, 8, 1), hand], 4, tones)
     for y in range(0, H, 4):  # plaid stripes
         for x in range(W):
             if im.getpixel((x, y))[3]:
-                put(im, x, y, tones[1])
+                put(im, x, y, tones[1] if far else CHECK)
     x, y = round(hand[0]), round(hand[1])
     rect(im, x - 2, y - 2, 4, 4, SKIN[1] if far else SKIN[0])
     if not far:
@@ -116,7 +141,7 @@ def torso(hip, lean):
         for i in range(width):
             shade = 1 if i < 3 or j == 0 else 0
             # plaid shirt
-            c = SHIRT[1] if (i % 4 == 1 or j % 4 == 1) else SHIRT[shade]
+            c = CHECK if j % 4 == 1 else SHIRT[1 if i % 4 == 1 else shade]
             if j < 7 or (j < 12 and i >= 5):  # trousers and bib
                 c = DENIM[shade]
             elif i in (6, 7):  # strap
@@ -145,8 +170,8 @@ def head(hip, lean, dy=0):
     rect(im, x + 1, y - 1, 9, 1, CAP[0])
     rect(im, x, y, 11, 3, CAP[0])
     rect(im, x, y, 2, 3, CAP[1])
-    rect(im, x, y + 3, 16, 1, CAP[1])  # brim
-    rect(im, x + 10, y + 2, 6, 1, CAP[0])
+    rect(im, x, y + 3, 16, 1, BRIM[1])  # brim
+    rect(im, x + 10, y + 2, 6, 1, BRIM[0])
     return outlined(im)
 
 
