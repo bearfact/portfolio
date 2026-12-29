@@ -46,7 +46,7 @@ export default function Home() {
         <div className="relative w-full max-w-2xl text-center">
           <Hero />
           <div className="mt-8 text-lg text-gray-300">
-            Mentor | Architect | Full-Stack Engineer | Consultant
+            Mentor | Architect | Engineer | Leader | AI Enthusiast
           </div>
           <Intro />
         </div>
@@ -62,7 +62,7 @@ export default function Home() {
                 className={clsx(
                   styles.block,
                   styles.loose,
-                  "group flex flex-col p-4 sm:p-5"
+                  "group flex flex-col p-4 sm:p-5",
                 )}
                 style={
                   { "--block": RAINBOW_COLORS[color] } as React.CSSProperties
@@ -75,7 +75,7 @@ export default function Home() {
                 <h2
                   className={clsx(
                     pixelFont.className,
-                    "text-3xl leading-none whitespace-nowrap sm:text-4xl md:text-3xl lg:text-4xl"
+                    "text-3xl leading-none whitespace-nowrap sm:text-4xl md:text-3xl lg:text-4xl",
                   )}
                 >
                   {title}{" "}
