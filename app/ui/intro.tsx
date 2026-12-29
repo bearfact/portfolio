@@ -1,22 +1,27 @@
 "use client";
 import { useLayoutEffect, useRef } from "react";
 import { RAINBOW_COLORS } from "./colors";
+import {
+  DIG,
+  FRAME,
+  HOP,
+  LIFT,
+  LIFT_HEIGHTS,
+  REACH,
+  SPRITE_URL,
+  STRIDE,
+  WALK,
+  clamp01,
+  drawGround,
+  drawHole,
+  drawParticles,
+  drawWorker,
+  lerp,
+  random,
+  throwDirt,
+  type Particle,
+} from "./digger";
 import { INTRO_SEEN_KEY } from "./intro-boot";
-
-// Sprite sheet layout; see scripts/generate-digger-sprite.py.
-const SPRITE_URL = "/digger-sprite.png";
-const FRAME = 64;
-const GROUND_Y = 58; // ground line within a frame
-const BODY_X = 24; // the worker's feet are centered here
-const BLADE_X = 47; // where the shovel digs and carries
-const WALK = [1, 2, 3, 4, 5, 6];
-const DIG = [7, 8, 9, 10, 11];
-const LIFT = [12, 13, 14];
-const LIFT_HEIGHTS = [7, 19, 30]; // top of the blade above ground, per frame
-const HOP = 15;
-
-const REACH = BLADE_X - BODY_X;
-const STRIDE = 32; // sprite pixels covered by one walk cycle
 
 const ENTER_TIME = 1.1;
 const WALK_TIME = 0.85;
@@ -28,38 +33,12 @@ const HOLD_TIME = 0.2;
 const EXIT_TIME = 1;
 
 const SHARDS_PER_SIDE = 5;
-const DIRT = ["#8a5a3a", "#6b4430", "#4d3126", "#33211c"];
-const GROUND_DEPTH = 9; // sprite pixels
-
 // If the page took this long to become interactive, the CSS failsafe is about
 // to show (or has shown) the links, so do not take them away again.
 const LATE_START_MS = 4500;
 
 type Phase = "travel" | "dig" | "lift" | "hold" | "exit";
 type Box = { left: number; top: number; width: number; bottom: number };
-type Particle = {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  gravity: number;
-  drag: number;
-  size: number;
-  endSize: number;
-  color: string;
-  age: number;
-  life: number;
-};
-
-const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const random = (min: number, max: number) => lerp(min, max, Math.random());
-
-/** Stable per-cell noise, so the ground does not shimmer between frames. */
-const noise = (x: number, y: number) => {
-  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-  return n - Math.floor(n);
-};
 
 const hasSeenIntro = () => {
   try {
@@ -159,23 +138,8 @@ function playIntro(links: HTMLElement[]): () => void {
     }
   };
 
-  const throwDirt = () => {
-    for (let i = 0; i < 12; i++) {
-      particles.push({
-        x: digX(index) + random(-3, 3) * scale,
-        y: boxes[index].bottom - scale,
-        vx: random(-20, 45) * scale,
-        vy: random(-95, -45) * scale,
-        gravity: 260 * scale,
-        drag: 0,
-        size: scale * (Math.random() < 0.4 ? 2 : 1),
-        endSize: scale,
-        color: DIRT[Math.floor(Math.random() * 3)],
-        age: 0,
-        life: random(0.4, 0.7),
-      });
-    }
-  };
+  const digUpDirt = () =>
+    throwDirt(particles, digX(index), boxes[index].bottom, scale);
 
   const shatter = () => {
     const box = boxes[index];
@@ -229,7 +193,7 @@ function playIntro(links: HTMLElement[]): () => void {
         return;
       case "dig":
         phase = "lift";
-        throwDirt();
+        digUpDirt();
         return;
       case "lift":
         phase = "hold";
@@ -253,62 +217,12 @@ function playIntro(links: HTMLElement[]): () => void {
     }
   };
 
-  const drawGround = (y: number, alpha: number) => {
-    if (alpha <= 0) return;
-    const cols = Math.ceil(width / scale);
-    for (let row = 0; row < GROUND_DEPTH; row++) {
-      const fade = 1 - row / GROUND_DEPTH;
-      for (let col = 0; col < cols; col++) {
-        const n = noise(col, row);
-        if (row > 1 && n > fade + 0.15) continue; // crumbles away downward
-        const tone = Math.min(3, Math.floor(row / 3) + (n > 0.6 ? 1 : 0));
-        ctx!.globalAlpha = alpha * fade;
-        ctx!.fillStyle = DIRT[tone];
-        ctx!.fillRect(col * scale, y + row * scale, scale, scale);
-      }
-    }
-    ctx!.globalAlpha = 1;
-  };
-
-  const drawHole = (i: number, progress: number, alpha: number) => {
-    const half = Math.round(8 * progress);
-    const depth = Math.round(6 * progress);
-    if (half < 1 || alpha <= 0) return;
-    const x = digX(i);
-    const y = boxes[i].bottom;
-    ctx!.globalAlpha = alpha;
-    ctx!.fillStyle = "#0b0706";
-    for (let row = 0; row < depth; row++) {
-      const w = Math.max(1, half - Math.floor((row * row) / 6));
-      ctx!.fillRect(x - w * scale, y + row * scale, w * 2 * scale, scale);
-    }
-    // Spoil heap on the far side of the hole.
-    for (let row = 0; row < Math.round(4 * progress); row++) {
-      const w = 9 - row * 2;
-      ctx!.fillStyle = DIRT[row > 1 ? 0 : 1];
-      ctx!.fillRect(
-        x + (half + 1 + row) * scale,
-        y - (row + 1) * scale,
-        w * scale,
-        scale
-      );
-    }
-    ctx!.globalAlpha = 1;
-  };
-
-  const drawWorker = (frame: number, x: number, groundY: number) => {
-    ctx!.drawImage(
-      sprite,
-      frame * FRAME,
-      0,
-      FRAME,
-      FRAME,
-      Math.round(x - BODY_X * scale),
-      Math.round(groundY - GROUND_Y * scale),
-      FRAME * scale,
-      FRAME * scale
-    );
-  };
+  const ground = (y: number, alpha: number) =>
+    drawGround(ctx!, width, y, scale, alpha);
+  const hole = (i: number, progress: number, alpha: number) =>
+    drawHole(ctx!, digX(i), boxes[i].bottom, scale, progress, alpha);
+  const worker = (frame: number, x: number, y: number) =>
+    drawWorker(ctx!, sprite, frame, x, y, scale);
 
   const drawBlock = (t: number) => {
     // Bottom edge: buried, then riding the blade up through each lift frame.
@@ -331,28 +245,6 @@ function playIntro(links: HTMLElement[]): () => void {
     ctx!.restore();
   };
 
-  const drawParticles = (dt: number) => {
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.age += dt;
-      if (p.age >= p.life) {
-        particles.splice(i, 1);
-        continue;
-      }
-      const slow = Math.exp(-p.drag * dt);
-      p.vx *= slow;
-      p.vy = p.vy * slow + p.gravity * dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      const t = p.age / p.life;
-      const size = lerp(p.size, p.endSize, t);
-      ctx!.globalAlpha = 1 - t * t;
-      ctx!.fillStyle = p.color;
-      ctx!.fillRect(p.x, p.y, size, size);
-    }
-    ctx!.globalAlpha = 1;
-  };
-
   const draw = (dt: number) => {
     const t = clamp01(elapsed / phaseTime());
     const hopping = phase === "travel" && isNewRow(index);
@@ -365,18 +257,18 @@ function playIntro(links: HTMLElement[]): () => void {
           : 1;
 
     ctx!.clearRect(0, 0, width, height);
-    drawGround(groundY, groundAlpha);
-    if (hopping) drawGround(boxes[index - 1].bottom, 1 - clamp01(t * 2));
+    ground(groundY, groundAlpha);
+    if (hopping) ground(boxes[index - 1].bottom, 1 - clamp01(t * 2));
 
     for (let i = 0; i < index; i++) {
       const onRow = Math.abs(boxes[i].bottom - groundY) <= 20;
       const leaving =
         hopping && Math.abs(boxes[i].bottom - boxes[index - 1].bottom) <= 20;
-      if (onRow) drawHole(i, 1, groundAlpha);
-      else if (leaving) drawHole(i, 1, 1 - clamp01(t * 2));
+      if (onRow) hole(i, 1, groundAlpha);
+      else if (leaving) hole(i, 1, 1 - clamp01(t * 2));
     }
     if (phase !== "travel") {
-      drawHole(index, phase === "dig" ? t : 1, groundAlpha);
+      hole(index, phase === "dig" ? t : 1, groundAlpha);
     }
 
     if (phase === "travel" || phase === "exit") {
@@ -393,31 +285,31 @@ function playIntro(links: HTMLElement[]): () => void {
         const y =
           lerp(boxes[index - 1].bottom, groundY, t * t) -
           Math.sin(Math.PI * t) * 14 * scale;
-        drawWorker(HOP, x, y);
+        worker(HOP, x, y);
       } else {
         // The legs follow the distance covered, so the feet do not skate.
         const cycles = Math.max(1, Math.round((end - start) / scale / STRIDE));
         const step = Math.floor(t * cycles * WALK.length) % WALK.length;
-        drawWorker(WALK[step], x, groundY);
+        worker(WALK[step], x, groundY);
       }
     } else if (phase === "dig") {
       const progress = Math.min(t * DIG_STROKES, DIG_STROKES - 0.001);
       const step = Math.floor((progress % 1) * DIG.length);
-      drawWorker(DIG[step], standX(index), groundY);
+      worker(DIG[step], standX(index), groundY);
       if (step >= 3 && stroke < Math.floor(progress)) {
         stroke = Math.floor(progress);
-        throwDirt();
+        digUpDirt();
       }
     } else {
       const step =
         phase === "hold"
           ? LIFT.length - 1
           : Math.min(LIFT.length - 1, Math.floor(t * LIFT.length));
-      drawWorker(LIFT[step], standX(index), groundY);
+      worker(LIFT[step], standX(index), groundY);
       if (phase === "lift") drawBlock(t);
     }
 
-    drawParticles(dt);
+    drawParticles(ctx!, particles, dt);
   };
 
   const tick = (now: number) => {

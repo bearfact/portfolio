@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Draws public/digger-sprite.png, the worker used by the homepage intro.
+"""Draws public/digger-sprite.png, the worker used by the homepage intro and /trivia.
 
 Usage: python3 scripts/generate-digger-sprite.py   (requires Pillow)
 
 Every frame is a pose: a hip position, a torso lean, two feet and a shovel.
 Knees and elbows are solved from those, and the parts are stamped back to
 front, each with its own 1px outline. Frame order and size must match the
-constants at the top of app/ui/intro.tsx.
+constants at the top of app/ui/digger.ts.
 """
 import math
 from pathlib import Path
@@ -154,10 +154,13 @@ def torso(hip, lean):
     return outlined(im)
 
 
-def head(hip, lean, dy=0):
+def head(hip, lean, dy=0, face="right"):
+    """face: right, blink, or the head-shake's sad (right), front and left."""
     im = new()
     x = round(hip[0] - 5 + lean * 1.15)
     y = round(hip[1] - 25 + dy)
+    if face == "front":
+        return head_front(im, x, y)
     rect(im, x + 3, y + 10, 5, 3, SKIN[1])  # neck
     rect(im, x, y + 3, 11, 8, SKIN[0])
     rect(im, x + 1, y + 10, 9, 1, SKIN[1])
@@ -165,13 +168,43 @@ def head(hip, lean, dy=0):
     rect(im, x, y + 7, 2, 3, HAIR[1])
     rect(im, x + 3, y + 6, 2, 2, SKIN[1])  # ear
     rect(im, x + 11, y + 6, 1, 2, SKIN[0])  # nose
-    rect(im, x + 8, y + 5, 1, 3, OUTLINE)  # eye
-    rect(im, x + 8, y + 9, 2, 1, SKIN[1])  # mouth
+    if face == "blink":
+        rect(im, x + 7, y + 7, 3, 1, OUTLINE)
+    else:
+        rect(im, x + 8, y + 5, 1, 3, OUTLINE)  # eye
+    if face in ("sad", "left"):  # a frown: flat, with the corner turned down
+        rect(im, x + 8, y + 8, 3, 1, HAIR[1])
+        rect(im, x + 7, y + 9, 1, 1, HAIR[1])
+    else:
+        rect(im, x + 8, y + 9, 2, 1, SKIN[1])  # mouth
     rect(im, x + 1, y - 1, 9, 1, CAP[0])
     rect(im, x, y, 11, 3, CAP[0])
     rect(im, x, y, 2, 3, CAP[1])
     rect(im, x, y + 3, 16, 1, BRIM[1])  # brim
     rect(im, x + 10, y + 2, 6, 1, BRIM[0])
+    if face == "left":  # mirrored about the middle of the skull
+        flipped = new()
+        flipped.paste(im.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (2 * x + 11 - W, 0))
+        im = flipped
+    return outlined(im)
+
+
+def head_front(im, x, y):
+    rect(im, x + 3, y + 10, 5, 3, SKIN[1])  # neck
+    rect(im, x, y + 3, 11, 8, SKIN[0])
+    rect(im, x + 1, y + 10, 9, 1, SKIN[1])
+    for side in (x, x + 10):
+        rect(im, side, y + 4, 1, 4, HAIR[0])
+    for eye in (x + 3, x + 7):
+        rect(im, eye, y + 5, 1, 3, OUTLINE)
+    rect(im, x + 4, y + 8, 3, 1, HAIR[1])  # frown
+    rect(im, x + 3, y + 9, 1, 1, HAIR[1])
+    rect(im, x + 7, y + 9, 1, 1, HAIR[1])
+    rect(im, x + 1, y - 1, 9, 1, CAP[0])
+    rect(im, x, y, 11, 3, CAP[0])
+    rect(im, x, y, 2, 3, CAP[1])
+    rect(im, x - 1, y + 2, 13, 1, BRIM[0])
+    rect(im, x - 1, y + 3, 13, 1, BRIM[1])
     return outlined(im)
 
 
@@ -197,7 +230,7 @@ def shovel(tip, angle):
     return outlined(im), at
 
 
-def frame(hip, lean, near, far, tip, angle, grips, over=True, bob=0):
+def frame(hip, lean, near, far, tip, angle, grips, over=True, bob=0, face="right"):
     """grips: distances along the shovel held by the (near, far) hand."""
     tool, at = shovel(tip, angle)
     shoulder = (hip[0] + lean * 0.85, hip[1] - 10)
@@ -211,7 +244,7 @@ def frame(hip, lean, near, far, tip, angle, grips, over=True, bob=0):
         im.alpha_composite(tool)
     im.alpha_composite(leg((hip[0] - 2, hip[1] + 1), near, DENIM))
     im.alpha_composite(torso(hip, lean))
-    im.alpha_composite(head(hip, lean, bob))
+    im.alpha_composite(head(hip, lean, bob, face))
     if over:
         im.alpha_composite(tool)
     im.alpha_composite(arm((shoulder[0] - 1, shoulder[1]), at(grips[0])))
@@ -226,8 +259,9 @@ G = GROUND
 CARRY = dict(angle=-42, grips=(32, None), over=False)
 
 
-def carry(hip, near, far, bob=0):
-    return frame(hip, 1, near, far, (hip[0] - 17, hip[1] - 28), bob=bob, **CARRY)
+def carry(hip, near, far, bob=0, face="right"):
+    tip = (hip[0] - 17, hip[1] - 28)
+    return frame(hip, 1, near, far, tip, bob=bob, face=face, **CARRY)
 
 
 def frames():
@@ -255,6 +289,16 @@ def frames():
         frame((22, G - 18), 0, tip=(51, G - 27), angle=192, grips=(31, 18), **stance),
         # hop
         carry((24, G - 20), (19, G - 5), (30, G - 8), -1),
+        # blink
+        carry((24, G - 18), (21, G), (27, G), face="blink"),
+        # cheer: the shovel pumped overhead
+        frame((24, G - 17), 0, tip=(49, 10), angle=228, grips=(20, None), over=False, **stance),
+        frame((24, G - 18), -1, tip=(48, 3), angle=234, grips=(20, None), over=False, **stance),
+        # head-shake, leaning on the planted shovel: right, front, left
+        *(
+            frame((23, G - 17), 1, tip=(41, G + 5), angle=94, grips=(31, 26), bob=1, face=face, **stance)
+            for face in ("sad", "front", "left")
+        ),
     ]
     return out
 
