@@ -16,6 +16,11 @@
   --background-end-rgb: 0, 0, 0;
 }
 
+/* Keeps focused links and headings clear of the fixed navigation. */
+html {
+  scroll-padding-top: 6rem;
+}
+
 body {
   color: rgb(var(--foreground-rgb));
   background: linear-gradient(
@@ -93,4 +98,9 @@ body {
     max-height: 0;
     padding: 0;
   }
+}
+
+/* The canvas draws the worker until the intro is over. */
+[data-intro] [data-intro-rest] {
+  visibility: hidden;
 }

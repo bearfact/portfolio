@@ -42,3 +42,10 @@ export const RAINBOW_COLORS: string[] = interpolateColors(
   interpolateRainbow,
   colorRangeInfo
 );
+
+/**
+ * The block for item i of a series, spread over the part of the rainbow that
+ * is light enough for dark text.
+ */
+export const seriesColor = (i: number, total: number) =>
+  RAINBOW_COLORS[14 + Math.round((i / Math.max(1, total - 1)) * 70)];

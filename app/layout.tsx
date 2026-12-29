@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { INTRO_BOOT_SCRIPT } from "./ui/intro-boot";
+import SiteNav from "./ui/site-nav";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "DigDays - A technology consulting company",
-  description: "We help companies build and scale their technolgy.",
+  title: {
+    default: "DigDays | Joseph Crone",
+    template: "%s | Joseph Crone",
+  },
+  description:
+    "I'm Joseph Crone, a hands-on engineering leader who still ships full products. See my work on Dogleg Live, Green Chef and RedJade.",
 };
 
 export default function RootLayout({
@@ -21,7 +26,10 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
       </head>
-      <body className={inter.className}>{children}</body>
+      <body className={inter.className}>
+        <SiteNav />
+        {children}
+      </body>
     </html>
   );
 }

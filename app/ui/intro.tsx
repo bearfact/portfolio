@@ -1,5 +1,6 @@
 "use client";
 import { useLayoutEffect, useRef } from "react";
+import { SOIL_COLOR, blockButton } from "./block-button";
 import { RAINBOW_COLORS } from "./colors";
 import {
   DIG,
@@ -63,8 +64,8 @@ function playIntro(links: HTMLElement[]): () => void {
   const particles: Particle[] = [];
   const colorAt = (i: number) =>
     RAINBOW_COLORS[Math.floor(i) % RAINBOW_COLORS.length];
-  const blockColorIndex = (i: number) =>
-    (i * RAINBOW_COLORS.length) / links.length + 8;
+  const blockColorIndex = (i: number) => Number(links[i].dataset.introColor);
+  const rest = document.querySelector<HTMLElement>("[data-intro-rest]");
 
   let raf = 0;
   let lastTime = 0;
@@ -82,6 +83,8 @@ function playIntro(links: HTMLElement[]): () => void {
   let scale = 3;
   let blockSize = 32;
   let boxes: Box[] = [];
+  let groundTop = 0; // the page's own ground, under the last row of links
+  let restX: number | null = null; // where to stop at the end, if there is room
 
   const measure = () => {
     width = root.clientWidth;
@@ -103,6 +106,14 @@ function playIntro(links: HTMLElement[]): () => void {
         bottom: r.bottom + window.scrollY,
       };
     });
+
+    groundTop =
+      document.querySelector("[data-ground]")!.getBoundingClientRect().top +
+      window.scrollY;
+    restX =
+      rest && getComputedStyle(rest).display !== "none"
+        ? rest.getBoundingClientRect().left + window.scrollX
+        : null;
 
     const dpr = window.devicePixelRatio || 1;
     const w = Math.round(width * dpr);
@@ -217,8 +228,9 @@ function playIntro(links: HTMLElement[]): () => void {
     }
   };
 
-  const ground = (y: number, alpha: number) =>
-    drawGround(ctx!, width, y, scale, alpha);
+  const ground = (y: number, alpha: number) => {
+    if (Math.abs(y - groundTop) > 4) drawGround(ctx!, width, y, scale, alpha);
+  };
   const hole = (i: number, progress: number, alpha: number) =>
     drawHole(ctx!, digX(i), boxes[i].bottom, scale, progress, alpha);
   const worker = (frame: number, x: number, y: number) =>
@@ -278,7 +290,8 @@ function playIntro(links: HTMLElement[]): () => void {
           : index === 0
             ? -FRAME * scale
             : standX(index - 1);
-      const end = phase === "exit" ? width + FRAME * scale : standX(index);
+      const end =
+        phase === "exit" ? (restX ?? width + FRAME * scale) : standX(index);
       const x = lerp(start, end, t);
       if (hopping) {
         // A small jump up, then down onto the next ledge.
@@ -407,7 +420,7 @@ export default function Intro() {
     <div className="intro-skip">
       <button
         type="button"
-        className="cursor-pointer rounded-lg border border-gray-600 bg-black px-4 py-2 font-mono text-sm text-gray-300 transition-colors hover:border-gray-300 hover:text-white"
+        {...blockButton(SOIL_COLOR)}
         onClick={() => {
           markSeen();
           stopRef.current?.();

@@ -1,71 +1,78 @@
 import clsx from "clsx";
-import { ReactElement } from "react";
+import { ReactNode } from "react";
 import Link from "next/link";
+import { RAINBOW_COLORS } from "./colors";
+import { pixelFont } from "./pixel-font";
+import styles from "./dig.module.css";
 
 type ProjectProps = {
   date: string;
   href: string;
   title: string;
   desc: string;
-  images?: ReactElement[];
-  imageflex?: string;
-  featured?: boolean;
+  action: string;
+  /** Index into RAINBOW_COLORS; see project-colors.ts. */
+  color: number;
+  images?: ReactNode;
+  /** Puts the images beside the text on large screens instead of below it. */
+  imagesBeside?: boolean;
+  className?: string;
 };
 
-const Project = ({
+/** One project, as a colored block that lifts out of the dirt on hover. */
+export default function Project({
   date,
   href,
   title,
   desc,
+  action,
+  color,
   images,
-  imageflex,
-  featured,
-}: ProjectProps) => {
+  imagesBeside,
+  className,
+}: ProjectProps) {
   return (
-    <article
-      className={clsx(
-        "flex flex-col items-start rounded-lg w-[100%] mb-8 duration-300 ease-in-out",
-        featured
-          ? "border-2 border-emerald-500/60 hover:border-emerald-400 p-6 sm:p-8 text-gray-200 hover:text-gray-100 bg-emerald-500/5"
-          : "border-2 border-gray-500 hover:border-gray-300 p-4 text-gray-300 hover:text-gray-100"
-      )}
-    >
-      <div className="flex flex-wrap items-center gap-x-4text-sm">
-        <time dateTime="2020-03-16" className="mb-2 mr-4">
-          {date}
-        </time>
-      </div>
-      <div className="group relative">
-        <h3
-          className={clsx(
-            "mt-5 font-semibold leading-6",
-            featured ? "text-3xl sm:text-4xl" : "text-2xl"
-          )}
-        >
-          <Link href={href}>
-            <span className="absolute inset-0 "></span>
-            {title}
-          </Link>
-        </h3>
-        <p
-          className={clsx(
-            "mt-5 leading-6",
-            featured ? "text-base max-w-2xl" : "text-sm max-w-md"
-          )}
-        >
-          {desc}
-        </p>
-      </div>
+    <article className={clsx(styles.socket, className)}>
       <div
         className={clsx(
-          imageflex ? imageflex : "",
-          "relative mt-8 flex flex-wrap space-y-4 items-center gap-4"
+          styles.block,
+          "group flex flex-col gap-8 p-6 sm:p-9",
+          imagesBeside && "xl:flex-row xl:items-center xl:gap-10"
         )}
+        style={{ "--block": RAINBOW_COLORS[color] } as React.CSSProperties}
       >
-        {images}
+        <div
+          className={clsx(
+            "flex flex-col items-start",
+            imagesBeside && "xl:w-80 xl:shrink-0",
+            !images && "grow"
+          )}
+        >
+          <p className="font-medium tabular-nums">{date}</p>
+          <h3
+            className={clsx(
+              pixelFont.className,
+              "mt-1 text-5xl leading-[0.85] text-balance sm:text-6xl"
+            )}
+          >
+            <Link href={href}>
+              <span className="absolute inset-0 z-10" />
+              {title}
+            </Link>
+          </h3>
+          <p className="mt-4 max-w-[62ch] leading-relaxed">{desc}</p>
+          <p className={clsx("pt-5 font-bold", !images && "mt-auto")}>
+            {action}{" "}
+            <span
+              aria-hidden="true"
+              className="inline-block transition-transform group-hover:translate-x-1 motion-reduce:transform-none"
+            >
+              -&gt;
+            </span>
+          </p>
+        </div>
+        {images && <div className="min-w-0 grow">{images}</div>}
       </div>
     </article>
   );
-};
-
-export default Project;
+}

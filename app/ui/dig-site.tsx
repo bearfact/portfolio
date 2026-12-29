@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import clsx from "clsx";
-import { RAINBOW_COLORS } from "./colors";
+import { RAINBOW_COLORS, seriesColor } from "./colors";
 import {
   BLINK,
   CHEER,
@@ -17,7 +17,6 @@ import {
   STRIDE,
   WALK,
   clamp01,
-  drawGround,
   drawHole,
   drawParticles,
   drawWorker,
@@ -28,8 +27,8 @@ import {
 } from "./digger";
 
 const SCALE = 2; // screen pixels per sprite pixel
-const GROUND = 136; // y of the ground line; the page's launch layout relies on it
-const HEIGHT = 158;
+const GROUND = 136; // y of the ground line; the page's layout relies on it
+const HEIGHT = 158; // the last 22px overlap the page's soil
 
 const EDGE_LEFT = 94; // room for the worker to stand left of the first spot
 const EDGE_RIGHT = 48; // room for the last block's glow and dirt heap
@@ -69,7 +68,6 @@ type Phase = "stand" | "walk" | "hop" | "dig" | "lift" | "cheer" | "shake";
 function createDigSite(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d");
   const sprite = new Image();
-  const ground = document.createElement("canvas");
   const particles: Particle[] = [];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -100,11 +98,7 @@ function createDigSite(canvas: HTMLCanvasElement) {
   const standX = (i: number) =>
     !launching() && i < 0 ? -FRAME * SCALE : digX(i) - REACH * SCALE;
   const blockSize = () => 12 * siteScale();
-  const blockColor = (i: number) =>
-    RAINBOW_COLORS[
-      Math.floor((i * RAINBOW_COLORS.length) / state!.total + 8) %
-        RAINBOW_COLORS.length
-    ];
+  const blockColor = (i: number) => seriesColor(i, state!.total);
 
   const start = (next: Phase, time = Infinity) => {
     phase = next;
@@ -175,16 +169,9 @@ function createDigSite(canvas: HTMLCanvasElement) {
     width = canvas.clientWidth;
     const w = Math.round(width * dpr);
     const h = Math.round(HEIGHT * dpr);
-    // Compare the ground too: a remount reuses the canvas but not the ground.
-    if (canvas.width === w && ground.width === w && ground.height === h) return;
-    canvas.width = ground.width = w;
-    canvas.height = ground.height = h;
-    // The ground never changes, so it is drawn once per size.
-    const g = ground.getContext("2d");
-    if (g) {
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawGround(g, width, GROUND, SCALE);
-    }
+    if (canvas.width === w && canvas.height === h) return;
+    canvas.width = w;
+    canvas.height = h;
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx!.imageSmoothingEnabled = false;
   };
@@ -295,7 +282,6 @@ function createDigSite(canvas: HTMLCanvasElement) {
     const { mode, total } = state!;
     const t = duration === Infinity ? 0 : clamp01(elapsed / duration);
     ctx!.clearRect(0, 0, width, HEIGHT);
-    if (ground.width > 0) ctx!.drawImage(ground, 0, 0, width, HEIGHT);
 
     if (launching()) {
       if (mode === "error") drawHole(ctx!, digX(0), GROUND, SCALE, 1);
@@ -416,7 +402,8 @@ function createDigSite(canvas: HTMLCanvasElement) {
 
 /**
  * The trivia game's progress and score: one dig spot per question. A correct
- * answer digs up a glowing block, a wrong one a rock.
+ * answer digs up a glowing block, a wrong one a rock. The soil belongs to the
+ * page, which must start it 22px above the bottom of this canvas.
  */
 export default function DigSite({
   mode,

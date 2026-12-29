@@ -1,0 +1,251 @@
+/*
+ * The dig site shared by every page. The soil images come from
+ * scripts/generate-dirt.py and are drawn at 3 screen pixels per image pixel,
+ * the same as the worker in dig-shaft.tsx.
+ */
+.layer {
+  position: relative;
+  image-rendering: pixelated;
+  background-size: 480px 480px;
+}
+
+.layer::before {
+  content: "";
+  position: absolute;
+  inset: -21px 0 auto;
+  height: 21px;
+  background-size: 480px 21px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.layer1 {
+  background-image: url("/dirt-1.png");
+}
+.layer1::before {
+  background-image: url("/dirt-edge-1.png");
+}
+.layer2 {
+  background-image: url("/dirt-2.png");
+}
+.layer2::before {
+  background-image: url("/dirt-edge-2.png");
+}
+.layer3 {
+  background-image: url("/dirt-3.png");
+}
+.layer3::before {
+  background-image: url("/dirt-edge-3.png");
+}
+
+.shaft {
+  position: absolute;
+  top: -21px; /* cuts through the ground's raised edge too */
+  width: 168px;
+  height: 0;
+  background: url("/dirt-shaft.png") 0 0 / 168px 480px;
+  image-rendering: pixelated;
+}
+
+/* Above ground the shaft is just sky. */
+.shaft::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 21px;
+  max-height: 100%;
+  background: #000;
+}
+
+/* The hole a block leaves behind when it is lifted. */
+.socket {
+  position: relative;
+  background: #0b0706;
+}
+
+.block {
+  --edge: 6px;
+  position: relative;
+  height: 100%;
+  color: #1a0d12;
+  background: var(--block);
+  box-shadow:
+    inset 0 var(--edge) 0 rgb(255 255 255 / 0.38),
+    inset var(--edge) 0 0 rgb(255 255 255 / 0.16),
+    inset 0 calc(-1 * var(--edge)) 0 rgb(0 0 0 / 0.3),
+    inset calc(-1 * var(--edge)) 0 0 rgb(0 0 0 / 0.14);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.block a:focus-visible,
+.socket > a:focus-visible {
+  outline: none;
+}
+
+.socket:has(a:focus-visible) {
+  outline: 4px solid #fff;
+  outline-offset: 4px;
+}
+
+.block ::selection {
+  color: #fff;
+  background: #1a0d12;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .socket:has(a:focus-visible) .block {
+    transform: translateY(-12px);
+  }
+  @media (hover: hover) {
+    .socket:hover .block {
+      transform: translateY(-12px);
+    }
+  }
+  .socket:active .block {
+    transform: translateY(-3px);
+  }
+}
+
+/* A block that is not in a hole, like the homepage links. Set --lift to
+   change how far it rises. */
+.loose:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loose:focus-visible {
+    transform: translateY(calc(-1 * var(--lift, 12px)));
+  }
+  @media (hover: hover) {
+    .loose:hover:not(:disabled) {
+      transform: translateY(calc(-1 * var(--lift, 12px)));
+    }
+  }
+  .loose:active:not(:disabled) {
+    transform: translateY(calc(-0.25 * var(--lift, 12px)));
+  }
+}
+
+/* A hole wide enough to read in, with the shaft's crumbling walls. */
+.hole {
+  position: relative;
+  background: #0b0706;
+}
+.hole::before,
+.hole::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 15px;
+  background: url("/dirt-shaft.png") 0 0 / 168px 480px;
+  image-rendering: pixelated;
+}
+.hole::before {
+  right: 100%;
+}
+.hole::after {
+  left: 100%;
+  background-position: 100% 0;
+}
+
+.prose h2 {
+  margin: 3.5rem 0 1rem;
+  font-family: var(--font-pixel);
+  font-size: 2.75rem;
+  line-height: 0.9;
+  color: var(--block);
+  text-wrap: balance;
+}
+.prose a {
+  color: var(--block);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.prose a:focus-visible {
+  outline: 3px solid var(--block);
+  outline-offset: 3px;
+}
+.prose ul {
+  padding-left: 1.5rem;
+  list-style: square;
+}
+.prose li::marker {
+  color: var(--block);
+}
+.prose figcaption {
+  font-size: 1rem;
+  color: #c9b8ae;
+}
+.prose ::selection {
+  color: #1a0d12;
+  background: var(--block);
+}
+
+/*
+ * The worker as a CSS sprite: frame 0, blinking with frame 16. Sizes follow
+ * FRAME, BODY_X and GROUND_Y in digger.ts.
+ */
+.worker {
+  --px: 2px;
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.worker::before {
+  content: "";
+  position: absolute;
+  left: calc(-24 * var(--px));
+  top: calc(-58 * var(--px));
+  width: calc(64 * var(--px));
+  height: calc(64 * var(--px));
+  background: url("/digger-sprite.png") 0 0 / calc(1408 * var(--px)) auto;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+@media (min-width: 640px) {
+  .worker {
+    --px: 3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .worker::before {
+    animation: blink 3.4s step-end infinite;
+  }
+}
+@keyframes blink {
+  96% {
+    background-position-x: calc(-1024 * var(--px));
+  }
+}
+
+/* The site navigation: sky, with a crumbling lower edge over the soil. */
+.nav {
+  background: #000;
+}
+.nav::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 21px;
+  background: #000;
+  mask: url("/dirt-edge-1.png") 0 0 / 480px 21px;
+  image-rendering: pixelated;
+  transform: scaleY(-1);
+  pointer-events: none;
+}
+.navLink {
+  --edge: 4px;
+  --lift: 3px;
+  --block: #4d3126;
+  color: #f0e6df;
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.2s;
+}
+.navLink:hover,
+.navLink:focus-visible,
+.navLink[aria-current] {
+  --block: var(--on);
+  color: #1a0d12;
+}
