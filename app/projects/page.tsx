@@ -32,7 +32,6 @@ export default function Page() {
             layer={1}
           >
             <Project
-              date="May 2018 – Jun 2021"
               href="/projects/hellofresh"
               title={"Green Chef\u00a0/ HelloFresh"}
               desc="An organic meal kit service owned by HelloFresh. I joined as a Staff Engineer to stabilize the platform and became Director of Engineering after the Boulder team grew from 10 to 30 people."
@@ -41,10 +40,9 @@ export default function Page() {
               className="md:col-span-7"
             />
             <Project
-              date="Dec 2013 – Mar 2018"
               href="/projects/redjade"
               title="RedJade"
-              desc="Software for running sensory tests and analyzing the results, used by some of the most prominent food and beverage companies. I joined at the start, with the freedom to make all the technical decisions, and stayed until the company was sold in 2018."
+              desc="Software for running sensory tests and analyzing the results, used by some of the most prominent food and beverage companies. I joined at the start, with responsibility for all the technical decisions, and stayed until the company was sold in 2018."
               action="Read the write-up"
               color={PROJECT_COLORS.redjade}
               className="md:col-span-5"
@@ -52,7 +50,6 @@ export default function Page() {
           </ProjectSection>
           <ProjectSection id="side-projects" title="Side Projects" layer={2}>
             <Project
-              date="Sep 2026"
               href="/projects/dogleg-live"
               title="Dogleg Live"
               desc="A mobile-first app I built for running golf tournaments: invite players, enter scores on the course, and follow a live leaderboard. Built with Next.js, tRPC, Drizzle ORM, Supabase, and Tailwind CSS."
@@ -62,7 +59,6 @@ export default function Page() {
               className="md:col-span-12"
             />
             <Project
-              date="Dec 2026"
               href="/projects/trendline-plus"
               title="Trendline +"
               desc="A simplified golf scoring and stat tracking app I built for my phone. Answer a few quick questions per hole, then see where shots finish and which parts of your game are improving. Built with Flutter, Dart, and SQLite."
@@ -75,7 +71,6 @@ export default function Page() {
           </ProjectSection>
           <ProjectSection id="consulting" title="Consulting" layer={3}>
             <Project
-              date="Jun 2023"
               href="https://solidratio.com"
               title="Solid Ratio"
               desc="An analytics app I built that brings Amazon and Shopify sales data together in one place. Built with React, MobX, Node.js, Sequelize, Postgres, and AWS Lambda."
@@ -93,7 +88,6 @@ export default function Page() {
               className="md:col-span-7"
             />
             <Project
-              date="Jan 2022"
               href="https://shinesty.com"
               title="Shinesty.com"
               desc="I rebuilt Shinesty's Shopify storefront, moving it from Liquid templates to React. Built with Next.js, Apollo/GraphQL, and custom Tailwind CSS components."

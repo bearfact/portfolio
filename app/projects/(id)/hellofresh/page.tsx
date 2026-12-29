@@ -29,60 +29,47 @@ export default function Page() {
           />
         </figure>
       </div>
-      <h2>A big hill to climb...</h2>
-
+      <h2>Overview</h2>
       <p className="lead mb-4">
-        I joined HelloFresh in 2018, just after it acquired Green Chef, an
-        organic meal kit delivery service and the first to offer a keto
-        meal plan.
+        I joined HelloFresh in 2018, shortly after it acquired Green Chef,
+        an organic meal kit delivery service and the first to offer a keto
+        meal plan. I was hired as a Staff Engineer to stabilize the Green
+        Chef platform and was later promoted to Director of Engineering.
       </p>
       <p className="mb-8">
-        I was hired as a Staff Engineer to stabilize the Green Chef
-        platform. A single Node.js API handled order processing, user and
+        A single Node.js API handled order processing, user and
         subscription management, product forecasting, and fulfillment
-        planning. It was in disrepair, and order processing and shipment
-        fulfillment in particular needed manual intervention. The Angular
-        1.x front end had elusive bugs and lacked observability. None of
-        this is unusual at a startup, and I might have been guilty of it
-        myself had I not stayed around long enough to see my own products
-        mature. There is always a reason things are the way they are, and
-        problems like these are a chance to learn.
+        planning. Order processing and shipment fulfillment regularly
+        needed manual intervention, and the Angular 1.x front end had
+        hard-to-trace bugs and little observability.
       </p>
-      <h2>
-        Fighting the scariest dragon first...
-      </h2>
+      <h2>Stabilizing order processing</h2>
       <p className="mb-8">
-        I started with order processing. The business logic was convoluted
-        and scattered across multiple files, so I mapped the process to
-        understand how an order moved through it. Then I refactored the
-        code to make it readable and remove the common errors that needed
-        manual fixes, and added logging and monitoring. The process soon
-        ran smoothly, and I could move on to the next challenge. Along the
-        way I introduced a worker process built on BullMQ. That job queue
-        made orders and fulfillment much easier to manage and became a
-        valuable part of our team&apos;s toolkit.
+        I started with order processing, where the business logic was
+        convoluted and spread across multiple files. I mapped how an order
+        moved through the system, refactored the code for readability,
+        fixed the common errors that had required manual correction, and
+        added logging and monitoring. I also introduced a worker process
+        built on BullMQ. The job queue made orders and fulfillment much
+        easier to manage and became a valuable part of the team&apos;s
+        toolkit.
       </p>
-      <h2>
-        Pull the weed in front of you...
-      </h2>
+      <h2>Setting priorities with a small team</h2>
       <p className="mb-8">
-        In the early days we were a small team with many problems, and
-        deciding what came first was hard. I prioritized whatever directly
-        affected customers or caused the team the most difficulty. That
-        led us to improve test coverage, monitoring, and observability,
-        which gave the team the confidence to change the platform and add
-        features. We also began paying down technical debt, replacing
-        outdated code with something easier to maintain.
+        With a small team and a long list of problems, I prioritized the
+        issues that directly affected customers or slowed the team down
+        the most. We improved test coverage, monitoring, and
+        observability, which gave the team the confidence to change the
+        platform and add features. We also began paying down technical
+        debt, replacing outdated code with something easier to maintain.
       </p>
-      <h2>
-        A roadmap and a full tank of gas...
-      </h2>
+      <h2>Leading engineering as Director</h2>
       <p className="mb-4">
-        Our Boulder office grew quickly, from 10 to 20 and then 30
-        engineers, QA engineers, and product managers. With more people,
-        we could stabilize the platform and add new
-        features. I was then promoted to Director of Engineering, overseeing the DevOps,
-        Platform, SRE, Core API, and Internal Applications teams.
+        The Boulder office grew from 10 to 30 engineers, QA engineers, and
+        product managers, which allowed us to stabilize the platform and
+        deliver new features at the same time. I was promoted to Director
+        of Engineering, overseeing the DevOps, Platform, SRE, Core API,
+        and Internal Applications teams.
       </p>
       <p className="mb-4">Over the following year, we:</p>
       <ul className="mb-4 list-disc space-y-2 pl-6">
@@ -95,9 +82,8 @@ export default function Page() {
           pattern to support multiple shipping label providers.
         </li>
         <li>
-          Replaced the Angular 1.x front end with React and Next.js, with
-          significantly better performance and compliance than other
-          HelloFresh brand applications.
+          Replaced the Angular 1.x front end with React and Next.js,
+          improving performance, accessibility, and GDPR compliance.
         </li>
         <li>
           Developed new forecasting models, gave customers more
@@ -106,26 +92,25 @@ export default function Page() {
         </li>
       </ul>
       <p className="mb-8">
-        These changes raised our average order value and grew our
-        active user base 5x.
+        These changes raised our average order value and grew our active
+        user base 5x.
       </p>
-      <h2>A global perspective...</h2>
+      <h2>Architecture across brands</h2>
       <p className="mb-4">
-        In my last year at HelloFresh I worked on architecture across the
-        whole company. With engineers from NYC, Berlin, Toronto, and
-        Sydney, I looked for solutions that every brand could use. I
-        worked on a global authentication and user management solution,
-        shared what we had learned from Green Chef&apos;s shipping and
-        fulfillment platform with other teams, and found ways to unify the
-        menu management service to support a white-label mobile and
-        front-end application our Canada team was developing.
+        In my last year I worked on architecture across the whole company,
+        partnering with engineers in New York, Berlin, Toronto, and Sydney
+        on solutions that every brand could use. I contributed to a global
+        authentication and user management solution and shared what we had
+        learned from Green Chef&apos;s shipping and fulfillment platform
+        with other teams. I also worked on unifying the menu management
+        service to support a white-label mobile and front-end application
+        that the Canada team was developing.
       </p>
       <p className="mb-8">
-        I left in 2021, having accomplished what I set out to do and
-        ready for a new challenge. I&apos;m proud of the work I did and
-        the team I built. I&apos;m even prouder to see the people I
-        mentored go on to do great things of their own at HelloFresh and
-        other companies around the world.
+        I left in 2021, having accomplished what I set out to do. I&apos;m
+        proud of the platform and the team we built, and prouder still
+        that people I mentored have gone on to do great work at HelloFresh
+        and other companies around the world.
       </p>
       <h2>Technologies</h2>
       <div className="flex flex-wrap justify-start gap-x-4">

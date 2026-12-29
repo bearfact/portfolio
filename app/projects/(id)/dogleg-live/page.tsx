@@ -18,17 +18,17 @@ export default function Page() {
       <div className="mb-10">
         <DoglegScreens />
       </div>
-      <h2>What is it?</h2>
+      <h2>Overview</h2>
 
       <p className="lead mb-6">
-        I built Dogleg Live so a group of golfers can run its own
-        tournament from a phone. Organizers create the event and invite
-        players, everyone enters scores as they play, and the leaderboard
-        updates live.
+        Dogleg Live is a mobile-first web app I built that lets a group of
+        golfers run its own tournament from a phone. Organizers create the
+        event and invite players, everyone enters scores as they play, and
+        the leaderboard updates live.
       </p>
       <p className="mb-6">
-        It is the successor to FISO Golf, an earlier project of mine. A
-        tournament can span multiple rounds, courses, and teams, with
+        It succeeds FISO Golf, an earlier project of mine. A tournament
+        can span multiple rounds, courses, and teams, and the app supports
         scramble, shamble, best ball, best splits, and stroke play
         scoring. Organizers invite players with a shareable code, assign
         teams, and manage each round.
@@ -86,7 +86,7 @@ export default function Page() {
         .
       </p>
 
-      <p className="">I also used:</p>
+      <p className="">Supporting libraries and tools:</p>
       <ul>
         <li>@tanstack/react-query</li>
         <li>zod</li>

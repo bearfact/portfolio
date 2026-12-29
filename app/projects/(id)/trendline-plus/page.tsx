@@ -18,29 +18,28 @@ export default function Page() {
       <div className="mb-10">
         <TrendlineScreens />
       </div>
-      <h2>What is it?</h2>
+      <h2>Overview</h2>
       <p className="mb-6">
-        Trendline + is a simplified golf scoring and stat tracking app.
-        Instead of a full scorecard, it asks a few quick questions on each
-        hole: did you hit the fairway and the green, did you two-putt or
-        get up and down, and did you make a critical blunder or a poor
-        decision?
+        Trendline + is a simplified golf scoring and stat tracking app I
+        built for my phone. Instead of a full scorecard, it
+        asks a few quick questions on each hole: whether you hit the
+        fairway and the green, whether you two-putted or got up and down,
+        and whether you made a critical blunder or a poor decision.
       </p>
       <p className="mb-6">
-        Good results add points and mistakes subtract them, so a round comes down to one
-        number. The round summary compares every stat with a target, and
-        the trends screen shows whether each one is improving or declining
-        over the last 5, 10, or 20 rounds.
+        Good results add points and mistakes subtract them, so each round
+        produces a single score. The round summary compares every stat with
+        a target, and the trends screen shows whether each one is
+        improving or declining over the last 5, 10, or 20 rounds.
       </p>
 
-      <h2>Where the shots go</h2>
+      <h2>Tracking shot patterns</h2>
       <p className="mb-6">
-        A missed green is more useful to know about when you know which
-        side you missed on. Tee shots are recorded as left, hit, or right,
-        and approaches on a round target: long left, long right, short
-        left, short right, or a hit in the center. One tap records both
-        the location and the hit or miss, and the patterns show up over
-        time.
+        Knowing where a shot missed is more useful than knowing only that
+        it missed. Tee shots are recorded as left, hit, or right, and
+        approaches on a round target: long left, long right, short left,
+        short right, or a hit in the center. One tap records both the
+        location and the result, and patterns emerge over time.
       </p>
       <figure className="my-10">
         <Image
@@ -73,7 +72,7 @@ export default function Page() {
       </p>
       <p className="mb-6">
         The scoring and trend rules are plain Dart, separate from the
-        interface, so they can be tested on their own. Automated tests
+        interface, so they can be tested independently. Automated tests
         also check text contrast in the light and dark themes.
       </p>
     </WriteUp>

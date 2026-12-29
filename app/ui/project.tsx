@@ -6,7 +6,6 @@ import { pixelFont } from "./pixel-font";
 import styles from "./dig.module.css";
 
 type ProjectProps = {
-  date: string;
   href: string;
   title: string;
   desc: string;
@@ -21,7 +20,6 @@ type ProjectProps = {
 
 /** One project, as a colored block that lifts out of the dirt on hover. */
 export default function Project({
-  date,
   href,
   title,
   desc,
@@ -48,11 +46,10 @@ export default function Project({
             !images && "grow"
           )}
         >
-          <p className="font-medium tabular-nums">{date}</p>
           <h3
             className={clsx(
               pixelFont.className,
-              "mt-1 text-5xl leading-[0.85] text-balance sm:text-6xl"
+              "text-5xl leading-[0.85] text-balance sm:text-6xl"
             )}
           >
             <Link href={href}>

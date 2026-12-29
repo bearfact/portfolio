@@ -22,48 +22,38 @@ export default function Page() {
           />
         </figure>
       </div>
-      <h2>
-        Unexpected opportunities...
-      </h2>
-
+      <h2>Overview</h2>
       <p className="lead mb-8">
-        In late 2013 I met two people who owned a sensory testing company
+        In late 2013 I met the two owners of a sensory testing company
         with a few physical testing locations in the U.S. They wanted
         software to manage their tests and data, and believed it could
-        replace their current business model by letting clients run tests
-        themselves. It was a chance to build something brand new, from the
-        ground up, with the freedom to make all the technical decisions. I
-        didn&apos;t need any more convincing.
+        replace their existing business model by letting clients run tests
+        themselves. I joined at the start, with responsibility for all the
+        technical decisions, and helped build the product from the ground
+        up until the company was sold in 2018.
       </p>
-      <h2>
-        Start small and get to market...
-      </h2>
+      <h2>Getting a first product to market</h2>
       <p className="mb-8">
         Our first product was an analysis tool. It took an Excel file of
         test data, ran common statistical analyses along with quantitative
         descriptive analysis (QDA) and principal component analysis (PCA),
         and generated a PDF report. Sensory professionals could also
         explore the results on screen and rerun the analysis without
-        particular subjects or products. It was limited, but we could get
-        it to customers and start earning revenue. That revenue proved
-        there was a market and let us start building the platform we had
-        envisioned.
+        particular subjects or products. Its scope was
+        limited, but it let us reach customers and start earning revenue. That
+        revenue proved there was a market and let us start building the
+        full platform.
       </p>
-      <h2>
-        Get feedback you trust and iterate...
-      </h2>
+      <h2>Building on expert feedback</h2>
       <p className="mb-8">
-        We got the product into the hands of some of the most prominent
-        companies in the food and beverage industry. Their sensory
-        professionals were experienced and knowledgeable, and their
-        feedback helped us improve the analysis tool and plan what to
-        build next.
+        Our early customers included some of the most prominent companies
+        in the food and beverage industry. Feedback from their experienced
+        sensory professionals helped us improve the analysis tool and
+        decide what to build next.
       </p>
-      <h2>
-        Jumping all the way in...
-      </h2>
+      <h2>Expanding into a full platform</h2>
       <p className="mb-4">
-        With the analysis tool a success, we moved on to collecting the
+        With the analysis tool established, we moved on to collecting the
         data. We built four products:
       </p>
       <ul className="mb-8 list-disc space-y-2 pl-6">
@@ -87,31 +77,25 @@ export default function Page() {
           dashboard to follow progress and results.
         </li>
       </ul>
-      <h2>
-        A surprise winner and interested buyers...
-      </h2>
-      <p className="mb-4">
-        The surprise was a recruiting tool. It wasn&apos;t critical to our
-        vision, but these tests need anywhere from 12 to 200
-        participants.
-        Because we already had survey authoring and collection, we could
-        build a recruiting tool with more general uses. Clients set
-        demographic quotas, wrote surveys to fill them, sent email blasts,
-        and followed scripts for follow-up phone calls. The demographics
-        fed into the test data, so clients could slice their results in
-        ways they never could before. This was the tool that caught the
-        eye of a few interested buyers.
+      <h2>Adding participant recruiting</h2>
+      <p className="mb-8">
+        Sensory tests need anywhere from 12 to 200 participants, so we
+        used our survey authoring and collection tools as the basis for a
+        recruiting product. Clients set demographic quotas, wrote
+        surveys to fill them, sent email campaigns, and followed
+        scripts for follow-up phone calls. The demographics fed into the
+        test data, so clients could break down their results in ways they
+        could not before. Recruiting was not part of our original plan,
+        but it was the product that attracted potential buyers.
       </p>
+      <h2>Acquisition</h2>
       <p className="mb-8">
         In 2018, after considering offers for all or parts of the company,
-        we sold to a leader in the sensory industry with a vision for the
-        future of sensory testing. By then we had clients from the
-        largest food, beverage, and consumer packaged goods companies. We
-        had seen products tested on our platform reach the market, and had
-        given universities a free tool for their food science curriculum.
-        After many years of high excitement and high stress, I took a
-        much-needed break from software development before deciding on my
-        next chapter.
+        we sold to a leader in the sensory industry. By then our clients
+        included the largest food, beverage, and consumer packaged
+        goods companies. Products tested on our platform had reached the
+        market, and we had given universities a free tool for their food
+        science curriculum.
       </p>
       <h2>Technologies</h2>
       <div className="flex flex-wrap justify-start gap-x-4">
