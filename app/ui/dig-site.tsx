@@ -31,7 +31,7 @@ const GROUND = 136; // y of the ground line; the page's layout relies on it
 const HEIGHT = 158; // the last 22px overlap the page's soil
 
 const EDGE_LEFT = 94; // room for the worker to stand left of the first spot
-const EDGE_RIGHT = 48; // room for the last block's glow and dirt heap
+const EDGE_RIGHT = 48; // room for the last +1's glow and dirt heap
 const LAUNCH_OFFSET = 100; // from the center to the hole beside the button
 
 const WALK_SPEED = 170; // pixels per second
@@ -49,6 +49,19 @@ const ROCK = [
   "#oo#####",
   "########",
   ".######.",
+];
+
+const PLUS_ONE = [
+  "..........##",
+  ".........###",
+  "..##....####",
+  "..##......##",
+  "######....##",
+  "######....##",
+  "..##......##",
+  "..##......##",
+  "..........##",
+  "..........##",
 ];
 
 export type DigSiteState = {
@@ -97,8 +110,7 @@ function createDigSite(canvas: HTMLCanvasElement) {
       : Math.round(EDGE_LEFT + i * spacing());
   const standX = (i: number) =>
     !launching() && i < 0 ? -FRAME * SCALE : digX(i) - REACH * SCALE;
-  const blockSize = () => 12 * siteScale();
-  const blockColor = (i: number) => seriesColor(i, state!.total);
+  const plusOneColor = (i: number) => seriesColor(i, state!.total);
 
   const start = (next: Phase, time = Infinity) => {
     phase = next;
@@ -186,12 +198,21 @@ function createDigSite(canvas: HTMLCanvasElement) {
     }
   };
 
-  const drawBlock = (i: number, bottom: number) => {
-    const size = blockSize();
+  const drawPlusOne = (i: number, bottom: number) => {
+    const s = siteScale();
+    const left = digX(i) - (PLUS_ONE[0].length / 2) * s;
+    const top = bottom - PLUS_ONE.length * s;
     ctx!.save();
-    ctx!.shadowColor = ctx!.fillStyle = blockColor(i);
-    ctx!.shadowBlur = 8 * siteScale();
-    ctx!.fillRect(digX(i) - size / 2, bottom - size, size, size);
+    ctx!.shadowColor = ctx!.fillStyle = plusOneColor(i);
+    ctx!.shadowBlur = 8 * s;
+    // One path, so the glow surrounds the whole shape and not each pixel.
+    ctx!.beginPath();
+    PLUS_ONE.forEach((row, j) => {
+      for (let k = 0; k < row.length; k++) {
+        if (row[k] === "#") ctx!.rect(left + k * s, top + j * s, s, s);
+      }
+    });
+    ctx!.fill();
     ctx!.restore();
   };
 
@@ -212,7 +233,7 @@ function createDigSite(canvas: HTMLCanvasElement) {
     });
   };
 
-  /** What came out of spot i: a floating block, or a rock on the heap. */
+  /** What came out of spot i: a floating +1, or a rock on the heap. */
   const drawFind = (i: number) => {
     const s = siteScale();
     const top = GROUND - LIFT_HEIGHTS[2] * SCALE;
@@ -221,7 +242,7 @@ function createDigSite(canvas: HTMLCanvasElement) {
     const fall = fresh ? clamp01(elapsed / FALL_TIME) ** 2 : 1;
     if (state!.results[i]) {
       const bob = reducedMotion.matches ? 0 : Math.sin(clock * 2 + i) * s;
-      drawBlock(i, lerp(top, GROUND - 3 * s + bob, fall));
+      drawPlusOne(i, lerp(top, GROUND - 3 * s + bob, fall));
     } else {
       drawRock(
         lerp(digX(i), digX(i) + 14 * s, fall),
@@ -232,7 +253,7 @@ function createDigSite(canvas: HTMLCanvasElement) {
 
   /** The find on its way up: buried, then riding the blade. */
   const drawLift = (t: number) => {
-    const stops = [-blockSize(), ...LIFT_HEIGHTS.map((h) => h * SCALE)];
+    const stops = [-PLUS_ONE.length * siteScale(), ...LIFT_HEIGHTS.map((h) => h * SCALE)];
     const at = t * (stops.length - 1);
     const from = Math.min(stops.length - 2, Math.floor(at));
     const bottom = GROUND - lerp(stops[from], stops[from + 1], at - from);
@@ -240,7 +261,7 @@ function createDigSite(canvas: HTMLCanvasElement) {
     ctx!.beginPath();
     ctx!.rect(0, 0, width, GROUND + 2 * SCALE);
     ctx!.clip();
-    if (state!.results[settled]) drawBlock(settled, bottom);
+    if (state!.results[settled]) drawPlusOne(settled, bottom);
     else drawRock(digX(settled), bottom);
     ctx!.restore();
   };
@@ -402,7 +423,7 @@ function createDigSite(canvas: HTMLCanvasElement) {
 
 /**
  * The trivia game's progress and score: one dig spot per question. A correct
- * answer digs up a glowing block, a wrong one a rock. The soil belongs to the
+ * answer digs up a glowing +1, a wrong one a rock. The soil belongs to the
  * page, which must start it 22px above the bottom of this canvas.
  */
 export default function DigSite({
