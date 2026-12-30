@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Draws public/digger-sprite.png, the worker used by the homepage intro and /trivia.
+"""Draws public/digger-sprite.png, the worker used by the homepage intro and /trivia,
+and the site icons: app/favicon.ico, app/icon.png and app/apple-icon.png.
 
 Usage: python3 scripts/generate-digger-sprite.py   (requires Pillow)
 
@@ -52,6 +53,7 @@ BOOT = (rainbow(0.02), rainbow(0.00, 0.65))  # purple
 WOOD = ((206, 150, 90), (150, 100, 58))
 STEEL = ((214, 224, 232), (138, 152, 172))
 BRASS = rainbow(0.42)
+APPLE_BG = (107, 68, 48)  # DIRT[1] in app/ui/digger.ts
 
 
 def new():
@@ -303,6 +305,30 @@ def frames():
     return out
 
 
+def save_icons(idle, app):
+    """The idle worker, showing less of him the smaller the icon gets."""
+    full = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
+    full.paste(idle.crop((5, 10, 39, 58)), (7, 0))
+    bust = idle.crop((5, 10, 37, 42))
+    # 16px: only the head, with two columns taken out of the cap's brim to fit
+    skull = head((24, G - 18), 1).crop((19, 13, 37, 29))
+    small = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    small.paste(skull.crop((0, 0, 14, 16)), (0, 0))
+    small.paste(skull.crop((16, 0, 18, 16)), (14, 0))
+    full.save(
+        app / "favicon.ico",
+        sizes=[(16, 16), (32, 32), (48, 48)],
+        append_images=[small, bust],
+    )
+    bust.resize((192, 192), Image.Resampling.NEAREST).save(app / "icon.png", optimize=True)
+    # iOS fills transparency with black and rounds the corners, so this one gets
+    # a background, and the bust stands on its bottom edge.
+    apple = Image.new("RGBA", (180, 180), (*APPLE_BG, 255))
+    wide = idle.crop((5, 10, 39, 42)).resize((170, 160), Image.Resampling.NEAREST)
+    apple.alpha_composite(wide, (5, 20))
+    apple.convert("RGB").save(app / "apple-icon.png", optimize=True)
+
+
 def main():
     all_frames = frames()
     sheet = Image.new("RGBA", (W * len(all_frames), H), (0, 0, 0, 0))
@@ -310,6 +336,7 @@ def main():
         sheet.paste(im, (i * W, 0))
     path = Path(__file__).resolve().parent.parent / "public" / "digger-sprite.png"
     sheet.save(path, optimize=True)
+    save_icons(all_frames[0], path.parent.parent / "app")
     print(f"{path}: {len(all_frames)} frames of {W}x{H}")
 
 
