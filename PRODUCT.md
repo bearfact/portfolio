@@ -25,7 +25,7 @@ A hands-on leader who still ships full products: after startup and director-leve
 
 ## Capabilities and Constraints
 
-- Routes: home, `/projects`, four write-ups (`/projects/dogleg-live`, `/projects/trendline-plus`, `/projects/hellofresh`, `/projects/redjade`) and `/trivia`.
+- Routes: home, `/projects`, five write-ups (`/projects/dogleg-live`, `/projects/trendline-plus`, `/projects/vennvillage`, `/projects/hellofresh`, `/projects/redjade`) and `/trivia`.
 - Solid Ratio and Shinesty have summary cards that link to external sites; they have no write-ups.
 - Content is hand-written JSX. There is no CMS or data file.
 - `/trivia` depends on the public Open Trivia DB API.
@@ -43,6 +43,7 @@ A hands-on leader who still ships full products: after startup and director-leve
 
 - **Dogleg Live** (Sep 2026): live at dogleg.live; screenshots at `public/dogleg-dash.jpeg`, `public/dogleg-login.jpeg`, `public/dogleg-stats.jpeg`.
 - **Trendline +** (Dec 2026): offline golf scoring and stat tracking app built with Flutter, running on Android; no public link. Screenshots at `public/trendline-*.png`.
+- **Venn Village** (Jan 2027): map of where hobbies overlap in the US; live at vennvillage.com. Screenshots at `public/vennvillage-*.png`.
 - **Green Chef / HelloFresh** (May 2018 to June 2021): joined as Staff Engineer, promoted to Director of Engineering. The write-up reports the Boulder team growing from 10 to 30 people and active users growing 5x.
 - **RedJade** (Dec 2013 to March 2018): sensory-testing software built from the ground up; the company was sold in 2018.
 - **Solid Ratio** (June 2023): Amazon and Shopify sales analytics app, built by JD alone; screenshot at `public/solid-ratio.png`.

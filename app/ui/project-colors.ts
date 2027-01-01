@@ -7,6 +7,7 @@ export const PROJECT_COLORS = {
   redjade: 18,
   dogleg: 72,
   trendline: 42,
+  vennvillage: 62,
   solidRatio: 30,
   shinesty: 82,
 };

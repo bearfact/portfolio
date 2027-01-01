@@ -11,7 +11,7 @@ import TrendlineScreens from "../ui/trendline-screens";
 export const metadata: Metadata = {
   title: "Projects",
   description:
-    "Teams I've led and products I've built, from Green Chef and RedJade to the golf apps Dogleg Live and Trendline +.",
+    "Teams I've led and products I've built, from Green Chef and RedJade to the side projects Dogleg Live, Trendline +, and Venn Village.",
 };
 
 export default function Page() {
@@ -65,6 +65,25 @@ export default function Page() {
               action="Read the write-up"
               color={PROJECT_COLORS.trendline}
               images={<TrendlineScreens />}
+              imagesBeside
+              className="md:col-span-12"
+            />
+            <Project
+              href="/projects/vennvillage"
+              title="Venn Village"
+              desc="A map I built for finding where to live based on what you like to do. Pick your hobbies, set a distance for each, and see where in the United States they all overlap. Built with Next.js, TypeScript, MapLibre GL, and Tailwind CSS."
+              action="Read the write-up"
+              color={PROJECT_COLORS.vennvillage}
+              images={
+                <Image
+                  width={1920}
+                  height={1200}
+                  src="/vennvillage-colorado.png"
+                  alt="Venn Village map of Colorado with gold areas where skiing, golf and mountain biking are all in range"
+                  sizes="(min-width: 1280px) 720px, 100vw"
+                  className="h-auto w-full rounded-lg border border-gray-700"
+                />
+              }
               imagesBeside
               className="md:col-span-12"
             />

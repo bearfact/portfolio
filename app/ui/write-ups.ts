@@ -14,4 +14,9 @@ export const WRITE_UPS = [
     title: "Trendline +",
     color: PROJECT_COLORS.trendline,
   },
+  {
+    slug: "vennvillage",
+    title: "Venn Village",
+    color: PROJECT_COLORS.vennvillage,
+  },
 ];
