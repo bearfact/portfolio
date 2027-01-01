@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Draws public/digger-sprite.png, the worker used by the homepage intro and /trivia,
-and the site icons: app/favicon.ico, app/icon.png and app/apple-icon.png.
+and the site icons: app/favicon.ico, app/icon.png, app/apple-icon.png and
+public/icon-512.png (used by app/manifest.webmanifest).
 
 Usage: python3 scripts/generate-digger-sprite.py   (requires Pillow)
 
@@ -305,7 +306,7 @@ def frames():
     return out
 
 
-def save_icons(idle, app):
+def save_icons(idle, app, public):
     """The idle worker, showing less of him the smaller the icon gets."""
     full = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
     full.paste(idle.crop((5, 10, 39, 58)), (7, 0))
@@ -321,6 +322,7 @@ def save_icons(idle, app):
         append_images=[small, bust],
     )
     bust.resize((192, 192), Image.Resampling.NEAREST).save(app / "icon.png", optimize=True)
+    bust.resize((512, 512), Image.Resampling.NEAREST).save(public / "icon-512.png", optimize=True)
     # iOS fills transparency with black and rounds the corners, so this one gets
     # a background, and the bust stands on its bottom edge.
     apple = Image.new("RGBA", (180, 180), (*APPLE_BG, 255))
@@ -336,7 +338,7 @@ def main():
         sheet.paste(im, (i * W, 0))
     path = Path(__file__).resolve().parent.parent / "public" / "digger-sprite.png"
     sheet.save(path, optimize=True)
-    save_icons(all_frames[0], path.parent.parent / "app")
+    save_icons(all_frames[0], path.parent.parent / "app", path.parent)
     print(f"{path}: {len(all_frames)} frames of {W}x{H}")
 
 
